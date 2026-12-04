@@ -251,7 +251,14 @@ export default {
     },
     startsWithAnyField(item, normTerm) {
       if (!item) return false;
-      const fields = [item.item_code, item.item_name, item.description];
+      const fields = [
+        item.item_code,
+        item.item_name,
+        item.description,
+        item.articulo,
+        item.principio_activo,
+        item.laboratorio_fabricante,
+      ];
 
       if (Array.isArray(item.item_barcode)) {
         for (const b of item.item_barcode) {
@@ -681,8 +688,12 @@ export default {
 
           if (filtred_list.length == 0) {
             // 2) item_code contains
+            const termLower = this.search.toLowerCase();
             filtred_list = filtred_group_list.filter((item) =>
-              (item.item_code || "").toLowerCase().includes(this.search.toLowerCase())
+              (item.item_code || "").toLowerCase().includes(termLower) ||
+              (item.articulo || "").toLowerCase().includes(termLower) ||
+              (item.principio_activo || "").toLowerCase().includes(termLower) ||
+              (item.laboratorio_fabricante || "").toLowerCase().includes(termLower)
             );
 
             if (filtred_list.length == 0) {
@@ -696,13 +707,20 @@ export default {
                   if (this.pos_profile.strict_search) {
                     if (
                       element === (item.item_name || "").toLowerCase() ||
-                      element === (item.item_code || "").toLowerCase()
+                      element === (item.item_code || "").toLowerCase() ||
+                      element === (item.articulo || "").toLowerCase() ||
+                      element === (item.principio_activo || "").toLowerCase() ||
+                      element === (item.laboratorio_fabricante || "").toLowerCase()
                     ) {
                       found = true;
                       break;
                     }
                   } else {
-                    if (element_regex.test((item.item_name || "").toLowerCase())) {
+                    if (
+                      element_regex.test((item.item_name || "").toLowerCase()) ||
+                      element_regex.test((item.principio_activo || "").toLowerCase()) ||
+                      element_regex.test((item.laboratorio_fabricante || "").toLowerCase())
+                    ) {
                       found = true;
                       break;
                     }

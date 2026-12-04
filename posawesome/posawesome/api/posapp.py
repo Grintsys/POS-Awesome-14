@@ -168,6 +168,8 @@ def get_items(
         condition = ""
         condition += get_item_group_condition(pos_profile.get("name"))
 
+        profile_fields = _get_active_profile_item_fields()
+
         if use_limit_search:
             search_limit = pos_profile.get("posa_search_limit") or 500
             if search_value:
@@ -181,7 +183,7 @@ def get_items(
             barcode = data.get("barcode") if data.get("barcode") else ""
 
             condition += get_seearch_items_conditions(
-                item_code, serial_no, batch_no, barcode
+                item_code, serial_no, batch_no, barcode, extra_fields=profile_fields
             )
             if item_group:
                 condition += _item_group_like_condition(item_group)
@@ -189,6 +191,12 @@ def get_items(
 
         if not posa_show_template_items:
             condition += " AND has_variants = 0"
+
+        extra_select = (
+            ",\n                " + ",\n                ".join(profile_fields)
+            if profile_fields
+            else ""
+        )
 
         result = []
 
@@ -208,7 +216,7 @@ def get_items(
                 has_batch_no,
                 has_serial_no,
                 max_discount,
-                brand
+                brand{extra_select}
             FROM
                 `tabItem`
             WHERE
@@ -220,7 +228,7 @@ def get_items(
                 item_name asc
             {limit}
                 """.format(
-                condition=condition, limit=limit
+                extra_select=extra_select, condition=condition, limit=limit
             ),
             as_dict=1,
         )
@@ -2263,12 +2271,31 @@ def search_serial_or_batch_or_barcode_number(search_value, search_serial_no):
     return {}
 
 
-def get_seearch_items_conditions(item_code, serial_no, batch_no, barcode):
+def _get_active_profile_item_fields():
+    """Return active vertical search columns on tabItem based on Stock Settings."""
+    fields = []
+    try:
+        if cint(frappe.db.get_single_value("Stock Settings", "enable_garment_profile")):
+            if frappe.db.has_column("Item", "articulo"):
+                fields.append("articulo")
+        if cint(frappe.db.get_single_value("Stock Settings", "enable_hospital_profile")):
+            for col in ("principio_activo", "laboratorio_fabricante"):
+                if frappe.db.has_column("Item", col):
+                    fields.append(col)
+    except Exception:
+        pass
+    return fields
+
+
+def get_seearch_items_conditions(item_code, serial_no, batch_no, barcode, extra_fields=None):
     if serial_no or batch_no or barcode:
         return " and name = {0}".format(frappe.db.escape(item_code))
-    return """ and (name like {item_code} or item_name like {item_code})""".format(
-        item_code=frappe.db.escape("%" + item_code + "%")
-    )
+    escaped = frappe.db.escape("%" + item_code + "%")
+    clauses = [f"name like {escaped}", f"item_name like {escaped}"]
+    for col in extra_fields or []:
+        if col in ("articulo", "principio_activo", "laboratorio_fabricante"):
+            clauses.append(f"`{col}` like {escaped}")
+    return " and (" + " or ".join(clauses) + ")"
 
 
 @frappe.whitelist()
