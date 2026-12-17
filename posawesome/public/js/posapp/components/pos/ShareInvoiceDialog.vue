@@ -20,11 +20,13 @@
               :item-text="format_invoice_label"
               :label="__('Factura a compartir')"
               :loading="loading_invoices"
-              :search-input.sync="invoice_search"
               outlined
               dense
+              clearable
               hide-details="auto"
               prepend-inner-icon="mdi-receipt"
+              append-outer-icon="mdi-refresh"
+              @click:append-outer="fetch_recent_invoices(false)"
               @change="load_share_details"
             >
               <template v-slot:item="{ item }">
@@ -55,7 +57,7 @@
                 outlined
                 dense
                 hide-details="auto"
-                @change="rebuild_share_url"
+                @change="rebuild_share_url(false)"
               ></v-select>
             </v-col>
 
@@ -90,7 +92,7 @@
                 :label="__('Mensaje para WhatsApp')"
                 outlined
                 dense
-                rows="3"
+                rows="4"
                 auto-grow
                 hide-details="auto"
               ></v-textarea>
@@ -155,27 +157,16 @@ export default {
       last_invoice: '',
       invoices: [],
       selected_invoice: '',
-      invoice_search: '',
       loading_invoices: false,
       loading_details: false,
       share_data: null,
       print_formats: [],
+      default_print_format: '',
       print_format: '',
       phone: '',
       share_url: '',
       message: '',
-      _search_timer: null,
     };
-  },
-
-  watch: {
-    invoice_search(val) {
-      if (!this.dialog) return;
-      if (this._search_timer) clearTimeout(this._search_timer);
-      this._search_timer = setTimeout(() => {
-        this.fetch_recent_invoices(val || '', false);
-      }, 300);
-    },
   },
 
   methods: {
@@ -203,18 +194,48 @@ export default {
       this.message = '';
       this.phone = '';
       const target = preselected_invoice || this.last_invoice || '';
-      this.fetch_recent_invoices('', true, target);
+      this.load_print_formats();
+      this.fetch_recent_invoices(true, target);
     },
 
-    fetch_recent_invoices(search_term, auto_select, preferred_invoice) {
+    load_print_formats() {
+      const pos_pf = this.pos_profile
+        ? (this.pos_profile.print_format_for_online || this.pos_profile.print_format || '')
+        : '';
+      frappe.call({
+        method: 'frappe.client.get_list',
+        args: {
+          doctype: 'Print Format',
+          filters: { doc_type: 'Sales Invoice', disabled: 0 },
+          fields: ['name'],
+          limit_page_length: 50,
+        },
+        callback: (r) => {
+          const list = (r.message || []).map((x) => x.name);
+          if (pos_pf && list.indexOf(pos_pf) === -1) {
+            list.unshift(pos_pf);
+          }
+          if (!list.length) {
+            list.push('Standard');
+          }
+          this.print_formats = list;
+          this.default_print_format = pos_pf || list[0];
+          if (!this.print_format) {
+            this.print_format = this.default_print_format;
+          }
+        },
+      });
+    },
+
+    fetch_recent_invoices(auto_select, preferred_invoice) {
       this.loading_invoices = true;
       frappe.call({
         method: 'posawesome.posawesome.api.posapp.get_recent_pos_invoices',
         args: {
           company: this.pos_profile ? this.pos_profile.company : '',
           pos_profile: this.pos_profile ? this.pos_profile.name : '',
-          search_term: search_term || '',
-          limit: 20,
+          search_term: '',
+          limit: 50,
         },
         callback: (r) => {
           this.loading_invoices = false;
@@ -244,29 +265,30 @@ export default {
       if (!this.selected_invoice) {
         this.share_data = null;
         this.share_url = '';
+        this.message = '';
+        this.phone = '';
         return;
       }
       this.loading_details = true;
+      const pos_pf = this.pos_profile
+        ? (this.pos_profile.print_format_for_online || this.pos_profile.print_format || '')
+        : '';
       frappe.call({
         method: 'erpnext.accounts.doctype.sales_invoice.share_invoice.get_share_details',
         args: {
           doctype: 'Sales Invoice',
           name: this.selected_invoice,
+          format: this.print_format || pos_pf || 'Standard',
+          host: window.location.origin,
         },
         callback: (r) => {
           this.loading_details = false;
           if (!r.message) return;
           this.share_data = r.message;
-          const pos_pf = this.pos_profile
-            ? (this.pos_profile.print_format_for_online || this.pos_profile.print_format || '')
-            : '';
-          const formats = Array.isArray(r.message.print_formats) ? r.message.print_formats.slice() : [];
-          if (pos_pf && formats.indexOf(pos_pf) === -1) {
-            formats.unshift(pos_pf);
+          if (!this.print_format) {
+            this.print_format = pos_pf || this.default_print_format || 'Standard';
           }
-          this.print_formats = formats;
-          this.print_format = pos_pf || r.message.default_print_format || (formats[0] || 'Standard');
-          this.phone = r.message.phone || r.message.mobile_no || '';
+          this.phone = r.message.customer_mobile || '';
           this.rebuild_share_url(true);
         },
         error: () => {
@@ -281,14 +303,14 @@ export default {
 
     rebuild_share_url(reset_message) {
       if (!this.share_data || !this.selected_invoice) return;
-      const base_url = frappe.urllib.get_base_url();
-      const key = this.share_data.key || '';
-      const default_pf = this.share_data.default_print_format || '';
-      let url = this.share_data.share_url || '';
+      const base_url = window.location.origin;
+      const key = this.share_data.share_key || '';
+      const default_pf = this.default_print_format || '';
+      let url = this.share_data.pdf_url || '';
 
       if (key) {
         url = `${base_url}/f/${encodeURIComponent(this.selected_invoice)}/${encodeURIComponent(key)}`;
-        if (this.print_format && this.print_format !== default_pf) {
+        if (this.print_format && default_pf && this.print_format !== default_pf) {
           url += `?format=${encodeURIComponent(this.print_format)}`;
         }
       }
@@ -297,9 +319,13 @@ export default {
       this.share_url = url;
 
       if (reset_message || !this.message) {
-        const cust = this.share_data.customer_name || '';
-        const amt = this.share_data.formatted_total || '';
-        this.message = `Hola${cust ? ' ' + cust : ''}, adjunto el enlace de su factura ${this.selected_invoice}${amt ? ' por ' + amt : ''}:\n${url}`;
+        if (this.share_data.default_message) {
+          this.message = this.share_data.default_message.replace(this.share_data.pdf_url || '', url);
+        } else {
+          const cust = this.share_data.customer_name || '';
+          const amt = this.share_data.grand_total || '';
+          this.message = `Estimado(a) ${cust || 'Cliente'},\nLe compartimos el comprobante de su Factura ${this.selected_invoice}${amt ? ' por un monto de ' + amt : ''}.\nPuede consultar y descargar su factura en el siguiente enlace:\n${url}`;
+        }
       } else if (old_url && this.message.indexOf(old_url) !== -1) {
         this.message = this.message.split(old_url).join(url);
       }
@@ -328,8 +354,8 @@ export default {
         args: {
           doctype: 'Sales Invoice',
           name: this.selected_invoice,
-          channel: 'WhatsApp (POS)',
-          recipient: digits || 'Manual',
+          print_format: this.print_format || 'Default',
+          share_method: 'WhatsApp (POS)',
         },
       });
     },
