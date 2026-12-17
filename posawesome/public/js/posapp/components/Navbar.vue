@@ -49,6 +49,18 @@
                   </v-list-item-content>
                 </v-list-item>
                 <v-list-item
+                  @click="open_share_invoice_dialog"
+                >
+                  <v-list-item-icon>
+                    <v-icon>mdi-share-variant</v-icon>
+                  </v-list-item-icon>
+                  <v-list-item-content>
+                    <v-list-item-title>{{
+                      __('Compartir')
+                    }}</v-list-item-title>
+                  </v-list-item-content>
+                </v-list-item>
+                <v-list-item
                   @click="cash_witdrawal_income_dialog"
                 >
                   <v-list-item-icon>
@@ -222,6 +234,9 @@ export default {
     },
     close_shift_dialog() {
       evntBus.$emit('open_closing_dialog');
+    },
+    open_share_invoice_dialog() {
+      evntBus.$emit('open_share_invoice_dialog', this.last_invoice);
     },
     cash_witdrawal_income_dialog() {
       evntBus.$emit('open_cash_witdrawal_income_dialog');

@@ -9,6 +9,7 @@
     <Variants></Variants>
     <CashWithdrawalIncome />
     <GiftCertificateDialog />
+    <ShareInvoiceDialog />
     <OpeningDialog v-if="dialog" :dialog="dialog"></OpeningDialog>
     <v-row v-show="!dialog">
       <v-col
@@ -80,6 +81,7 @@ import Returns from './Returns.vue';
 import MpesaPayments from './Mpesa-Payments.vue';
 import CashWithdrawalIncome from './CashWithdrawalIncome.vue';
 import GiftCertificateDialog from './GiftCertificateDialog.vue';
+import ShareInvoiceDialog from './ShareInvoiceDialog.vue';
 
 export default {
   data: function () {
@@ -110,6 +112,7 @@ export default {
     SalesOrders,
     CashWithdrawalIncome,
     GiftCertificateDialog,
+    ShareInvoiceDialog,
   },
 
   methods: {

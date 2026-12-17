@@ -2320,3 +2320,47 @@ def get_sales_invoice_child_table(sales_invoice, sales_invoice_item):
         "Sales Invoice Item", {"parent": parent_doc.name, "name": sales_invoice_item}
     )
     return child_doc
+
+
+@frappe.whitelist()
+def get_recent_pos_invoices(company=None, pos_profile=None, search_term="", limit=20):
+    """Return recent submitted Sales Invoices for quick sharing directly from POS Awesome."""
+    if not frappe.has_permission("Sales Invoice", "read"):
+        frappe.throw(_("No tiene permisos para consultar Facturas de Venta"), frappe.PermissionError)
+
+    limit = max(1, min(cint(limit) or 20, 50))
+    clauses = ["docstatus = 1"]
+    params = {}
+    if company:
+        clauses.append("company = %(company)s")
+        params["company"] = company
+    if pos_profile:
+        clauses.append("(pos_profile = %(pos_profile)s OR IFNULL(pos_profile, '') = '')")
+        params["pos_profile"] = pos_profile
+    q = (search_term or "").strip()
+    if q:
+        clauses.append("(name LIKE %(q)s OR customer_name LIKE %(q)s OR customer LIKE %(q)s)")
+        params["q"] = f"%{q}%"
+
+    rows = frappe.db.sql(
+        """
+        SELECT
+            name,
+            customer,
+            customer_name,
+            posting_date,
+            grand_total,
+            currency,
+            is_return
+        FROM `tabSales Invoice`
+        WHERE {where_sql}
+        ORDER BY creation DESC
+        LIMIT {limit}
+        """.format(where_sql=" AND ".join(clauses), limit=limit),
+        params,
+        as_dict=True,
+    )
+    for r in rows:
+        r["posting_date"] = str(r["posting_date"]) if r.get("posting_date") else ""
+    return rows
+
