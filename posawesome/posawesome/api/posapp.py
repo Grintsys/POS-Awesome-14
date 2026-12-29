@@ -34,6 +34,25 @@ from posawesome.posawesome.doctype.delivery_charges.delivery_charges import (
     get_applicable_delivery_charges as _get_applicable_delivery_charges,
 )
 from frappe.utils.caching import redis_cache
+from frappe.desk.reportview import get_match_cond
+
+
+def _extract_pos_profile_name(pos_profile):
+    if not pos_profile:
+        return None
+    if isinstance(pos_profile, dict):
+        return pos_profile.get("name")
+    if isinstance(pos_profile, str):
+        raw = pos_profile.strip()
+        if raw.startswith("{"):
+            try:
+                parsed = json.loads(raw)
+                if isinstance(parsed, dict):
+                    return parsed.get("name")
+            except Exception:
+                pass
+        return raw
+    return None
 
 
 @frappe.whitelist()
@@ -74,6 +93,18 @@ def get_opening_dialog_data():
 
 @frappe.whitelist()
 def create_opening_voucher(pos_profile, company, balance_details):
+    if not pos_profile or not company:
+        frappe.throw(_("POS Profile and Company are required"))
+    frappe.has_permission("POS Profile", "read", pos_profile, throw=True)
+    frappe.has_permission("Company", "read", company, throw=True)
+    profile_company = frappe.db.get_value("POS Profile", pos_profile, "company")
+    if profile_company != company:
+        frappe.throw(
+            _("POS Profile {0} does not belong to Company {1}").format(
+                pos_profile, company
+            )
+        )
+
     balance_details = json.loads(balance_details)
 
     new_pos_opening = frappe.get_doc(
@@ -97,7 +128,12 @@ def create_opening_voucher(pos_profile, company, balance_details):
 
 
 @frappe.whitelist()
-def check_opening_shift(user):
+def check_opening_shift(user=None):
+    session_user = frappe.session.user
+    user_roles = set(frappe.get_roles(session_user))
+    if not user or not (user_roles & {"System Manager", "POS Manager"}):
+        user = session_user
+
     open_vouchers = frappe.db.get_all(
         "POS Opening Shift",
         filters={
@@ -379,14 +415,25 @@ def get_root_of(doctype):
 
 
 @frappe.whitelist()
-def get_items_groups():
+def get_items_groups(pos_profile=None):
+    profile_name = _extract_pos_profile_name(pos_profile)
+    cond = ""
+    if profile_name:
+        frappe.has_permission("POS Profile", "read", profile_name, throw=True)
+        item_groups = get_item_groups(profile_name)
+        if item_groups:
+            cond += " AND name IN ({0})".format(", ".join(item_groups))
+
+    match_cond = get_match_cond("Item Group")
     return frappe.db.sql(
         """
-        select name 
+        select name
         from `tabItem Group`
-        where is_group = 0
+        where is_group = 0 {cond} {match_cond}
         order by name
-        LIMIT 0, 200 """,
+        LIMIT 0, 200 """.format(
+            cond=cond, match_cond=match_cond
+        ),
         as_dict=1,
     )
 
@@ -430,36 +477,57 @@ def get_customer_group_condition(pos_profile):
 
 @frappe.whitelist()
 def get_customer_names(pos_profile):
-    _pos_profile = json.loads(pos_profile)
+    if isinstance(pos_profile, dict):
+        _pos_profile = pos_profile
+    elif isinstance(pos_profile, str):
+        raw = pos_profile.strip()
+        if raw.startswith("{"):
+            _pos_profile = json.loads(raw)
+        else:
+            frappe.has_permission("POS Profile", "read", raw, throw=True)
+            _pos_profile = frappe.get_doc("POS Profile", raw).as_dict()
+    else:
+        frappe.throw(_("POS Profile is required"))
+
+    profile_name = _pos_profile.get("name")
+    if profile_name:
+        frappe.has_permission("POS Profile", "read", profile_name, throw=True)
+    if _pos_profile.get("company"):
+        frappe.has_permission("Company", "read", _pos_profile.get("company"), throw=True)
+
     ttl = _pos_profile.get("posa_server_cache_duration")
     if ttl:
         ttl = int(ttl) * 60
 
     @redis_cache(ttl=ttl or 1800)
-    def __get_customer_names(pos_profile):
-        return _get_customer_names(pos_profile)
+    def __get_customer_names(pos_profile_key, user):
+        return _get_customer_names(_pos_profile)
 
-    def _get_customer_names(pos_profile):
-        pos_profile = json.loads(pos_profile)
-        condition = ""
-        condition += get_customer_group_condition(pos_profile)
+    def _get_customer_names(profile_dict):
+        condition = get_customer_group_condition(profile_dict)
+        match_cond = get_match_cond("Customer")
         customers = frappe.db.sql(
             """
             SELECT name, mobile_no, email_id, tax_id, customer_name, primary_address
             FROM `tabCustomer`
-            WHERE {0}
+            WHERE {0} {1}
             ORDER by name
             """.format(
-                condition
+                condition, match_cond
             ),
             as_dict=1,
         )
         return customers
 
     if _pos_profile.get("posa_use_server_cache"):
-        return __get_customer_names(pos_profile)
+        cache_key = (
+            pos_profile
+            if isinstance(pos_profile, str)
+            else json.dumps(_pos_profile, default=str, sort_keys=True)
+        )
+        return __get_customer_names(cache_key, frappe.session.user)
     else:
-        return _get_customer_names(pos_profile)
+        return _get_customer_names(_pos_profile)
 
 
 @frappe.whitelist()
@@ -866,6 +934,9 @@ def submit_in_background_job(kwargs):
 
 @frappe.whitelist()
 def get_available_credit(customer, company):
+    if not company:
+        frappe.throw(_("Company is required"))
+    frappe.has_permission("Company", "read", company, throw=True)
     total_credit = []
 
     outstanding_invoices = frappe.get_all(
@@ -1783,8 +1854,13 @@ def get_app_branch(app):
 
 @frappe.whitelist()
 def get_offers(profile):
+    if not profile:
+        frappe.throw(_("POS Profile is required"))
+    frappe.has_permission("POS Profile", "read", profile, throw=True)
     pos_profile = frappe.get_doc("POS Profile", profile)
     company = pos_profile.company
+    if company:
+        frappe.has_permission("Company", "read", company, throw=True)
     warehouse = pos_profile.warehouse
     date = nowdate()
 
@@ -2339,21 +2415,24 @@ def get_recent_pos_invoices(company=None, pos_profile=None, search_term="", limi
     """Return recent submitted Sales Invoices for quick sharing directly from POS Awesome."""
     if not frappe.has_permission("Sales Invoice", "read"):
         frappe.throw(_("No tiene permisos para consultar Facturas de Venta"), frappe.PermissionError)
+    if not company:
+        frappe.throw(_("Company is required"))
+    frappe.has_permission("Company", "read", company, throw=True)
+    if pos_profile:
+        frappe.has_permission("POS Profile", "read", pos_profile, throw=True)
 
     limit = max(1, min(cint(limit) or 20, 50))
-    clauses = ["docstatus = 1"]
-    params = {}
-    if company:
-        clauses.append("company = %(company)s")
-        params["company"] = company
+    clauses = ["docstatus = 1", "company = %(company)s"]
+    params = {"company": company}
     if pos_profile:
-        clauses.append("(pos_profile = %(pos_profile)s OR IFNULL(pos_profile, '') = '')")
+        clauses.append("pos_profile = %(pos_profile)s")
         params["pos_profile"] = pos_profile
     q = (search_term or "").strip()
     if q:
         clauses.append("(name LIKE %(q)s OR customer_name LIKE %(q)s OR customer LIKE %(q)s)")
         params["q"] = f"%{q}%"
 
+    match_cond = get_match_cond("Sales Invoice")
     rows = frappe.db.sql(
         """
         SELECT
@@ -2365,10 +2444,12 @@ def get_recent_pos_invoices(company=None, pos_profile=None, search_term="", limi
             currency,
             is_return
         FROM `tabSales Invoice`
-        WHERE {where_sql}
+        WHERE {where_sql} {match_cond}
         ORDER BY creation DESC
         LIMIT {limit}
-        """.format(where_sql=" AND ".join(clauses), limit=limit),
+        """.format(
+            where_sql=" AND ".join(clauses), match_cond=match_cond, limit=limit
+        ),
         params,
         as_dict=True,
     )

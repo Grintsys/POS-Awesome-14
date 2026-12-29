@@ -129,6 +129,12 @@ def set_paid_amount_and_received_amount(
 
 @frappe.whitelist()
 def get_outstanding_invoices(company, currency, customer=None, pos_profile_name=None):
+    if not company:
+        frappe.throw(_("Company is required"))
+    frappe.has_permission("Company", "read", company, throw=True)
+    if pos_profile_name:
+        frappe.has_permission("POS Profile", "read", pos_profile_name, throw=True)
+
     if customer:
         precision = frappe.get_precision("Sales Invoice", "outstanding_amount") or 2
         outstanding_invoices = _get_outstanding_invoices(
@@ -172,7 +178,7 @@ def get_outstanding_invoices(company, currency, customer=None, pos_profile_name=
             filters.update({"customer": customer})
         if pos_profile_name:
             filters.update({"pos_profile": pos_profile_name})
-        invoices = frappe.get_all(
+        invoices = frappe.get_list(
             "Sales Invoice",
             filters=filters,
             fields=[
@@ -193,6 +199,10 @@ def get_outstanding_invoices(company, currency, customer=None, pos_profile_name=
 
 @frappe.whitelist()
 def get_unallocated_payments(customer, company, currency, mode_of_payment=None):
+    if not company:
+        frappe.throw(_("Company is required"))
+    frappe.has_permission("Company", "read", company, throw=True)
+
     filters = {
         "party": customer,
         "company": company,
@@ -204,7 +214,7 @@ def get_unallocated_payments(customer, company, currency, mode_of_payment=None):
     }
     if mode_of_payment:
         filters.update({"mode_of_payment": mode_of_payment})
-    unallocated_payment = frappe.get_all(
+    unallocated_payment = frappe.get_list(
         "Payment Entry",
         filters=filters,
         fields=[
