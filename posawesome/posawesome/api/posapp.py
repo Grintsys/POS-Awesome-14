@@ -513,6 +513,16 @@ def update_invoice_from_order(data):
     return invoice_doc
 
 
+def _normalize_loyalty_redemption(invoice_doc):
+    if cint(invoice_doc.get("redeem_loyalty_points")) and (
+        flt(invoice_doc.get("loyalty_amount")) <= 0
+        or flt(invoice_doc.get("loyalty_points")) <= 0
+    ):
+        invoice_doc.redeem_loyalty_points = 0
+        invoice_doc.loyalty_amount = 0
+        invoice_doc.loyalty_points = 0
+
+
 @frappe.whitelist()
 def update_invoice(data):
     data = json.loads(data)
@@ -568,6 +578,7 @@ def update_invoice(data):
     ):
         invoice_doc.set_posting_time = 1
 
+    _normalize_loyalty_redemption(invoice_doc)
     invoice_doc.save()
     return invoice_doc
 
@@ -578,6 +589,7 @@ def submit_invoice(invoice, data):
     invoice = json.loads(invoice)
     invoice_doc = frappe.get_doc("Sales Invoice", invoice.get("name"))
     invoice_doc.update(invoice)
+    _normalize_loyalty_redemption(invoice_doc)
     if invoice.get("posa_delivery_date"):
         invoice_doc.update_stock = 0
     mop_cash_list = [
