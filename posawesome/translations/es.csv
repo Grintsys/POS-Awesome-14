@@ -1,0 +1,61 @@
+POS Awesome Settings,Configuración de POS Awesome
+Cash Mode of Payment,Método de pago en efectivo
+For POS Closing Shift Payment Reconciliation,Para la conciliación de pagos en el cierre de turno POS
+Auto Delete Draft Invoice,Eliminar automáticamente facturas en borrador
+Allow user to edit Rate,Permitir editar el precio
+Allow user to edit Additional Discount,Permitir editar el descuento adicional
+Use Percentage Discount,Usar descuento por porcentaje
+Scale Barcode Start With,Prefijo de código de barras de báscula
+It is best not to use more than four numbers,Se recomienda no usar más de cuatro dígitos
+Allow Change Posting Date,Permitir cambiar la fecha de emisión
+Default Card View,Vista de tarjetas por defecto
+Default Sales Order,Orden de venta por defecto
+Allow User to Edit Item Discount,Permitir editar el descuento por artículo
+Hide Unavailable Items,Ocultar artículos no disponibles
+Allow Partial Payment,Permitir pago parcial
+Allow Credit Sale,Permitir venta al crédito
+Allow Return,Permitir devoluciones
+Apply Customer Discount,Aplicar descuento del cliente
+Use Cashback,Usar reembolso (cashback)
+Use Customer Credit,Usar crédito a favor del cliente
+Hide Close Shift,Ocultar cierre de turno
+Auto Set Batch,Asignar lote automáticamente
+Display Item Code,Mostrar código de artículo
+Allow Zero Rated Items,Permitir artículos con precio cero
+Allow Create Sales Order,Permitir crear orden de venta
+Show Template Items,Mostrar artículos plantilla
+Hide Variants Items,Ocultar artículos variantes
+Auto Fetch Coupon Gifts,Cargar automáticamente regalos de cupones
+Allow Customer Purchase Order,Permitir orden de compra del cliente
+Allow Print Last Invoice,Permitir reimprimir última factura
+Display Additional Notes,Mostrar notas adicionales
+Allow Write Off Change,Permitir ajustar cambio restante
+Allow add New Items on New Line,Agregar artículos repetidos en una nueva línea
+Use QTY Input,Usar campo manual de cantidad
+Allow Print Draft Invoices,Permitir imprimir facturas en borrador
+Use Delivery Charges,Usar cargos de envío
+Auto Set Delivery Charges,Aplicar cargos de envío automáticamente
+Allow Duplicate Customer Names,Permitir nombres de clientes duplicados
+POS Awesome Payments,Pagos de POS Awesome
+Use POS Awesome Payments,Usar módulo de pagos de POS Awesome
+Allow Make New Payments,Permitir registrar nuevos pagos
+Allow Reconcile Payments,Permitir conciliar pagos
+Allow Mpesa Reconcile Payments,Permitir conciliar pagos M-Pesa
+POS Awesome Advance Settings,Configuración avanzada de POS Awesome
+Allow Submissions in background job,Permitir envío de facturas en segundo plano
+Send invoice to submit after printing,Envía la factura a validación después de imprimir
+Search by Serial Number,Buscar por número de serie
+Search by Batch Number,Buscar por número de lote
+Use Browser Local Storage,Usar almacenamiento local del navegador
+Use Server Cache,Usar caché del servidor
+Use Redis cache on the server to speedup initial loads of POS Awesome ,Usa caché de Redis en el servidor para acelerar la carga inicial de POS Awesome
+Use Redis cache on the server to speedup initial loads of POS Awesome,Usa caché de Redis en el servidor para acelerar la carga inicial de POS Awesome
+Server Cache Duration,Duración de caché del servidor
+Cache the values for n minutes,Almacena los valores en caché durante n minutos
+Use Limit Search,Usar límite de búsqueda
+Use Search Limit for Items,Limita la cantidad de artículos devueltos en la búsqueda
+Search Limit Number,Límite de resultados de búsqueda
+"Search Limit for Items
+For best performance keep this under 1500","Límite de búsqueda de artículos
+Para mejor rendimiento mantén este valor por debajo de 1500"
+Allow Select Sales Order,Permitir seleccionar orden de venta
