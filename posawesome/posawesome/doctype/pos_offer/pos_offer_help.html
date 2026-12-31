@@ -1,0 +1,24 @@
+<div class="p-1">
+	<h4 style="margin-top: 0;">Guía rápida de configuración: POS Offer (Ofertas y Promociones)</h4>
+	<ol>
+		<li><strong>Alcance de la empresa:</strong> Define un <strong>Title</strong> descriptivo y selecciona <strong>Company</strong>, <strong>POS Profile</strong> y (opcionalmente) <strong>Warehouse</strong> donde aplicará la promoción.</li>
+		<li><strong>Regla de activación:</strong> En <strong>Qualifying Transaction / Item</strong> (<code>apply_on</code>) elige si se dispara por artículo, grupo de artículos, marca o transacción completa. Define los rangos <strong>Min Quantity</strong> / <strong>Max Quantity</strong> o <strong>Min Amount</strong> / <strong>Max Amount</strong> y las fechas <strong>Valid From</strong> y <strong>Valid Upto</strong>.</li>
+		<li><strong>Tipo de beneficio:</strong> Selecciona <strong>Promo Type</strong> (descuento, artículo gratis / 2x1, puntos de lealtad, etc.), <strong>Apply Type</strong> y <strong>Discount Type</strong> (porcentaje, monto fijo o precio especial).</li>
+		<li><strong>Aplicación automática vs cupón:</strong> Marca <strong>Auto Apply</strong> para que el POS aplique la oferta sin intervención del cajero, o marca <strong>Coupon Code Based</strong> si solo debe activarse al canjear un código de <strong>POS Coupon</strong>.</li>
+		<li><strong>Descripción y control:</strong> Redacta una <strong>Description</strong> clara para el cajero y usa <strong>Disable</strong> para pausar la oferta sin eliminar su historial.</li>
+	</ol>
+	<hr>
+	<h4>Reglas críticas y multi-compañía:</h4>
+	<ol>
+		<li><strong>Aislamiento por Company y POS Profile:</strong> Especifica siempre la <strong>Company</strong> (y el <strong>POS Profile</strong> si la oferta es solo para ciertas sucursales) para evitar que promociones de una empresa se apliquen en otra.</li>
+		<li><strong>Compatibilidad con ISV incluido:</strong> Si el <strong>POS Profile</strong> usa plantillas con ISV incluido en el precio base, realiza una factura de prueba antes de activar la oferta en caja para confirmar que el impuesto y el descuento se calculan correctamente.</li>
+		<li><strong>Combinación con cupones:</strong> Toda oferta con <strong>Coupon Code Based</strong> requiere al menos un registro activo en <strong>POS Coupon</strong> vinculado a ella.</li>
+	</ol>
+	<hr>
+	<h4>Pantallas relacionadas:</h4>
+	<ul class="mb-0">
+		<li><a href="/app/pos-coupon">POS Coupon (Cupones y códigos promocionales)</a></li>
+		<li><a href="/app/pos-profile">POS Profile (Perfiles de punto de venta)</a></li>
+		<li><a href="/app/delivery-charges">Delivery Charges (Cargos de envío)</a></li>
+	</ul>
+</div>
