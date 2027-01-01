@@ -59,3 +59,158 @@ Search Limit Number,Límite de resultados de búsqueda
 For best performance keep this under 1500","Límite de búsqueda de artículos
 Para mejor rendimiento mantén este valor por debajo de 1500"
 Allow Select Sales Order,Permitir seleccionar orden de venta
+- Total Outstanding,- Total pendiente
+- Total Unallocated,- Total sin asignar
+About,Acerca de
+Add New Address,Agregar nueva dirección
+Apply For,Aplicar para
+Apply For POS Profiles,Aplicar para perfiles POS
+Apply Type,Tipo de aplicación
+Auto Apply,Aplicar automáticamente
+Available QTY,Cant. disponible
+Back,Volver
+Bill Ref Number,N.º de referencia de factura
+Business Short Code,Código corto de negocio
+Business Shortcode,Código corto de negocio
+Charges not found,No se encontraron cargos.
+Close Shift,Cerrar turno
+Closing POS Shift,Cierre de turno POS
+Closing Shift,Turno de cierre
+Company is required,La empresa es obligatoria.
+Confirm Mobile Number,Confirmar número móvil
+Cost Center is not set in pos profile {},No se ha configurado un centro de costo en el perfil POS {}.
+Coupon,Cupón
+Coupon Based,Basado en cupón
+Coupons,Cupones
+Create POS Opening Shift,Crear apertura de turno POS
+"Currency is not correct, party account currency is {party_account_currency} and transaction currency is {currency}",La moneda es incorrecta: la moneda de la cuenta es {party_account_currency} y la moneda de la transacción es {currency}.
+Currency is required,La moneda es obligatoria.
+Customer already exists,El cliente ya existe.
+Customer created successfully.,Cliente creado correctamente.
+Customer creation failed.,No se pudo crear el cliente.
+Customer group is required.,El grupo de clientes es obligatorio.
+Customer name is required.,El nombre del cliente es obligatorio.
+Customer not found,Cliente no encontrado.
+Customer territory is required.,El territorio del cliente es obligatorio.
+Customer updated successfully.,Cliente actualizado correctamente.
+Default Loyalty Program,Programa de lealtad predeterminado
+Default Rate,Tarifa predeterminada
+Default Rate is required,La tarifa predeterminada es obligatoria.
+Delivery Charges,Cargos de entrega
+Delivery Charges POS Profile,Perfil POS de cargos de entrega
+Difference:,Diferencia:
+Final Customer Offer,Oferta para cliente final
+Give Item,Artículo obsequiado
+Give Item Row ID,ID de fila del artículo obsequiado
+Give Product,Obsequiar producto
+Given Quantity,Cantidad otorgada
+Group not found,Grupo no encontrado.
+Invoice {0} Deleted,Factura {0} eliminada.
+Invoice {0} does not exist,La factura {0} no existe.
+Item Rate Should Less Then,El precio del artículo debe ser menor que
+Loyalty Point,Puntos de lealtad
+Loyalty Point Offer Applied,Oferta de puntos de lealtad aplicada
+Loyalty Point Scheme,Esquema de puntos de lealtad
+MSISDN,MSISDN (Teléfono)
+Max Quantity,Cantidad máxima
+Min Quantity,Cantidad mínima
+Mobile NO,Número móvil
+Mode,Modo
+Mode of Payment is required,El modo de pago es obligatorio.
+Mpesa C2B Register URL,Registro URL M-Pesa C2B
+Mpesa Payment Register,Registro de pagos M-Pesa
+New Offer Available,Nueva oferta disponible
+Nobile Number,Número móvil
+Offer,Oferta
+Offer Applied,Oferta aplicada
+Offer Name,Nombre de la oferta
+Offers,Ofertas
+Offers & Coupons,Ofertas y cupones
+Offers &amp; Coupons,Ofertas y cupones
+Only One Use Per Customer,Un solo uso por cliente
+Only draft invoices can be deleted,Solo se pueden eliminar facturas en borrador.
+Opening Shift,Turno de apertura
+Org Account Balance,Saldo de cuenta organizacional
+POS Awesome,POS Awesome
+POS Awesome App,Aplicación POS Awesome
+POS Awesome Payments is not enabled for this POS Profile,Los pagos de POS Awesome no están habilitados para este perfil POS.
+POS Closing Shift,Cierre de turno POS
+POS Closing Shift Detail,Detalle de cierre de turno POS
+POS Closing Shift Taxes,Impuestos de cierre de turno POS
+POS Coupon,Cupón POS
+POS Coupon Detail,Detalle de cupón POS
+POS Offer,Oferta POS
+POS Offer Detail,Detalle de oferta POS
+POS Offer is disable.,La oferta POS está deshabilitada.
+POS Opening Shift,Apertura de turno POS
+POS Opening Shift Detail,Detalle de apertura de turno POS
+POS Opening Shift is required,El turno de apertura POS es obligatorio.
+POS Opening Shift {0} is not for the same POS Profile,El turno de apertura POS {0} no corresponde al mismo perfil POS.
+POS Opening Shift {0} is not for the same company,El turno de apertura POS {0} no corresponde a la misma empresa.
+POS Payment Entry Reference,Referencia de pago POS
+POS Payments,Pagos POS
+POS Profile and Company are required,El perfil POS y la empresa son obligatorios.
+POS Profile is required,El perfil POS es obligatorio.
+POS Profile {0} does not belong to Company {1},El perfil POS {0} no pertenece a la empresa {1}.
+POS Profiles,Perfiles POS
+POS Shift {0} is not open,El turno POS {0} no está abierto.
+Payment Entry is already created or payment account is not matched,El asiento de pago ya fue creado o la cuenta de pago no coincide.
+Payment Gateway Account not found,No se encontró la cuenta de pasarela de pago.
+Payment of {0} received successfully.,Pago de {0} recibido correctamente.
+Please make a payment or select an payment,Realice o seleccione un pago.
+Please request phone payment or use other payment method,Solicite pago por teléfono o use otro método de pago.
+Please select Coupon Code Based POS Offer.,Seleccione una oferta POS basada en código de cupón.
+Please select a customer,Seleccione un cliente.
+Please select an invoice,Seleccione una factura.
+Please select the correct POS Offer with the same company.,Seleccione la oferta POS correcta de la misma empresa.
+Primary Customer Offer,Oferta para cliente principal
+Print Draft,Imprimir borrador
+Print Last Invoice,Imprimir última factura
+Processing Payment,Procesando pago
+Profile,Perfil
+Profiles List,Lista de perfiles
+Promo Type,Tipo de promoción
+QTY,Cant.
+Qualifying Transaction / Item,Transacción o artículo elegible
+Quantity and Amount Conditions,Condiciones de cantidad y monto
+Rate cannot be zero for item {0},El precio no puede ser cero para el artículo {0}.
+Referral Code is required,El código de referido es obligatorio.
+Referral Code {0} is disabled,El código de referido {0} está deshabilitado.
+Referral Code {0} is not exists,El código de referido {0} no existe.
+Referral Name,Nombre del referido
+Register Status,Estado del registro
+Replace Cheapest Item,Reemplazar artículo más económico
+Replace Same Item,Reemplazar el mismo artículo
+Request,Solicitar
+Row ID,ID de fila
+Sales Invoice Reference,Referencia de factura de venta
+Sales Partner not found,Socio de ventas no encontrado.
+Search Mpesa Payments,Buscar pagos M-Pesa
+Select Hold Invoice,Seleccionar factura en espera
+Select Payment,Seleccionar pago
+Select Return Invoice,Seleccionar factura de devolución
+Select S.O,Seleccionar orden de venta
+Select Sales Orders,Seleccionar órdenes de venta
+Selected POS Opening Shift should be open.,El turno de apertura POS seleccionado debe estar abierto.
+"Sorry, this coupon code cannot be used by this company",Este código de cupón no puede utilizarse en esta empresa.
+"Sorry, this coupon code cannot be used by this customer",Este código de cupón no puede utilizarse para este cliente.
+"Sorry, this coupon code not exists",Este código de cupón no existe.
+"Sorry, {0} have used this coupon before",{0} ya ha utilizado este cupón anteriormente.
+Submit Payment,Enviar pago
+Territory not found,Territorio no encontrado.
+Third Party Trans ID,ID de transacción de tercero
+This Referral Code {0} not exists,Este código de referido {0} no existe.
+This coupon already used !,¡Este cupón ya fue utilizado!
+This invoice {0} cannot be deleted,Esta factura {0} no puede eliminarse.
+Total Invoices:,Total de facturas:
+Total Mpesa:,Total M-Pesa:
+Total Payments:,Total de pagos:
+Total Selected :,Total seleccionado:
+Trans Amount,Monto de transacción
+Trans Amount is required,El monto de la transacción es obligatorio.
+Trans ID,ID de transacción
+Trans Time,Hora de transacción
+Unallocated,Sin asignar
+Update Customer,Actualizar cliente
+add,agregar
+is Offer,es oferta
